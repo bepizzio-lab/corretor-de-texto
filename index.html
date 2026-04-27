@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Corretor de Texto Jornalístico</title>
+
+<style>
+
+/* ===== ESTILO GERAL ===== */
+
+body {
+margin: 0;
+font-family: Arial, Helvetica, sans-serif;
+background: #f4f6f8;
+display: flex;
+justify-content: center;
+}
+
+.container {
+width: 95%;
+max-width: 900px;
+padding: 20px;
+}
+
+/* ===== TÍTULOS ===== */
+
+h1 {
+text-align: center;
+margin-bottom: 20px;
+}
+
+/* ===== TEXTAREA ===== */
+
+textarea {
+width: 100%;
+min-height: 220px;
+padding: 12px;
+font-size: 15px;
+border-radius: 8px;
+border: 1px solid #ccc;
+resize: vertical;
+}
+
+/* ===== BOTÕES ===== */
+
+.buttons {
+margin: 10px 0;
+}
+
+button {
+padding: 10px 14px;
+margin-right: 6px;
+border: none;
+border-radius: 6px;
+background: #007BFF;
+color: white;
+cursor: pointer;
+font-size: 14px;
+}
+
+button:hover {
+background: #0056b3;
+}
+
+/* ===== RESULTADOS ===== */
+
+.result-box {
+background: white;
+padding: 15px;
+border-radius: 8px;
+margin-top: 15px;
+box-shadow: 0 0 6px rgba(0,0,0,0.1);
+}
+
+.result-title {
+font-weight: bold;
+margin-bottom: 8px;
+}
+
+.highlight {
+background: #fff3cd;
+padding: 2px 4px;
+border-radius: 4px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Corretor de Texto Jornalístico</h1>
+
+<h3>Cole aqui seu texto jornalístico</h3>
+
+<textarea id="textoInput"
+placeholder="Cole aqui seu texto jornalístico..."></textarea>
+
+<div class="buttons">
+
+<button onclick="corrigirTexto()">
+Corrigir texto
+</button>
+
+<button onclick="limparTexto()">
+📄 Limpar texto
+</button>
+
+<button onclick="copiarTexto()">
+📋 Copiar texto corrigido
+</button>
+
+<button onclick="modoJornalistico()">
+🎯 Modo jornalístico
+</button>
+
+</div>
+
+<div class="result-box">
+
+<div class="result-title">
+Texto corrigido
+</div>
+
+<div id="textoCorrigido"></div>
+
+</div>
+
+<div class="result-box">
+
+<div class="result-title">
+Sugestões de melhoria
+</div>
+
+<ul id="sugestoes"></ul>
+
+</div>
+
+<div class="result-box">
+
+<div class="result-title">
+Indicadores do texto
+</div>
+
+<div id="indicadores"></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* ===== FUNÇÃO PRINCIPAL ===== */
+
+function corrigirTexto(){
+
+let texto =
+document.getElementById("textoInput")
+.value;
+
+let sugestoes = [];
+
+if(texto.trim()===""){
+return;
+}
+
+/* ===== CORREÇÕES BÁSICAS ===== */
+
+let textoCorrigido = texto;
+
+/* Substituições comuns */
+
+textoCorrigido =
+textoCorrigido.replace(/muito importante/gi,"essencial");
+
+textoCorrigido =
+textoCorrigido.replace(/realmente aconteceu/gi,"aconteceu");
+
+/* Remover repetições consecutivas */
+
+textoCorrigido =
+textoCorrigido.replace(/\b(\w+)\s+\1\b/gi,"$1");
+
+/* ===== FRASES LONGAS ===== */
+
+let frases =
+texto.split(/[.!?]/);
+
+frases.forEach(frase=>{
+
+let palavras =
+frase.trim().split(/\s+/);
+
+if(palavras.length > 25){
+
+sugestoes.push(
+"Frase longa detectada: considere dividir em duas frases."
+);
+
+}
+
+});
+
+/* ===== ADVÉRBIOS ===== */
+
+let palavras =
+texto.match(/\b\w+mente\b/gi);
+
+if(palavras){
+
+sugestoes.push(
+"Uso de advérbios detectado ("+
+palavras.length+
+"). Considere reduzir."
+);
+
+}
+
+/* ===== REPETIÇÃO ===== */
+
+let words =
+texto.toLowerCase()
+.match(/\b\w+\b/g);
+
+let repetidas = {};
+
+words.forEach(w=>{
+
+repetidas[w] =
+(repetidas[w]||0)+1;
+
+});
+
+for(let w in repetidas){
+
+if(repetidas[w] > 6){
+
+sugestoes.push(
+"Palavra repetida muitas vezes: '"+w+"'."
+);
+
+}
+
+}
+
+/* ===== INDICADORES ===== */
+
+let totalPalavras =
+words.length;
+
+let totalFrases =
+frases.length;
+
+let media =
+Math.round(
+totalPalavras / totalFrases
+);
+
+let tempoLeitura =
+Math.ceil(totalPalavras / 200);
+
+/* ===== EXIBIR RESULTADOS ===== */
+
+document.getElementById(
+"textoCorrigido"
+).innerText =
+textoCorrigido;
+
+/* Sugestões */
+
+let lista =
+document.getElementById("sugestoes");
+
+lista.innerHTML="";
+
+sugestoes.forEach(s=>{
+
+let li =
+document.createElement("li");
+
+li.innerText=s;
+
+lista.appendChild(li);
+
+});
+
+/* Indicadores */
+
+document.getElementById(
+"indicadores"
+).innerHTML =
+
+"Palavras: "+totalPalavras+
+"<br>Frases: "+totalFrases+
+"<br>Média de palavras por frase: "+media+
+"<br>Tempo estimado de leitura: "+
+tempoLeitura+" minuto(s)";
+
+}
+
+
+/* ===== LIMPAR ===== */
+
+function limparTexto(){
+
+document.getElementById(
+"textoInput"
+).value="";
+
+document.getElementById(
+"textoCorrigido"
+).innerText="";
+
+document.getElementById(
+"sugestoes"
+).innerHTML="";
+
+document.getElementById(
+"indicadores"
+).innerHTML="";
+
+}
+
+
+/* ===== COPIAR ===== */
+
+function copiarTexto(){
+
+let texto =
+document.getElementById(
+"textoCorrigido"
+).innerText;
+
+navigator.clipboard
+.writeText(texto);
+
+alert("Texto copiado!");
+
+}
+
+
+/* ===== MODO JORNALÍSTICO ===== */
+
+function modoJornalistico(){
+
+let texto =
+document.getElementById(
+"textoInput"
+).value;
+
+let frases =
+texto.split(/[.!?]/);
+
+let resultado = "";
+
+frases.forEach(f=>{
+
+let palavras =
+f.trim().split(/\s+/);
+
+if(palavras.length > 25){
+
+resultado +=
+"<span class='highlight'>"+
+f+
+"</span>. ";
+
+}else{
+
+resultado +=
+f+". ";
+
+}
+
+});
+
+document.getElementById(
+"textoCorrigido"
+).innerHTML =
+resultado;
+
+}
+
+</script>
+
+</body>
+</html>
